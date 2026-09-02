@@ -4,12 +4,12 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Komik extends Model
 {
     use HasFactory;
-
-    protected $table = 'komiks';
 
     protected $fillable = [
         'judul',
@@ -20,12 +20,14 @@ class Komik extends Model
         'file_pdf',
     ];
 
-    public function kategori()
+    // Setiap komik dimiliki oleh satu kategori
+    public function kategori() : BelongsTo
     {
         return $this->belongsTo(Kategori::class);
     }
 
-    public function peminjaman()
+    // 1 komik bisa dipinjam berkali-kali (di waktu berbeda)
+    public function peminjaman() : HasMany
     {
         return $this->hasMany(Peminjaman::class);
     }

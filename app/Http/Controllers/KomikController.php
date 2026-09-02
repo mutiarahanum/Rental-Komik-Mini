@@ -5,7 +5,6 @@ namespace App\Http\Controllers;
 use App\Http\Requests\StoreKomikRequest;
 use App\Http\Requests\UpdateKomikRequest;
 use App\Http\Resources\KomikResource;
-use App\Models\Komik;
 use App\Services\KomikService;
 use App\Traits\ApiResponse;
 
@@ -13,52 +12,53 @@ class KomikController extends Controller
 {
     use ApiResponse;
 
-    public function __construct(protected KomikService $komikService) {}
+    public function __construct(protected KomikService $komikService){}
 
     public function index()
     {
-        return $this->success(
-            KomikResource::collection($this->komikService->getAll())
-        );
-    }
+        $komiks = $this->komikService->index();
 
-    public function show(string $id)
-    {
         return $this->success(
-            new KomikResource($this->komikService->getById($id))
+            KomikResource::collection($komiks),
+            'Daftar komik berhasil diambil.'
         );
     }
 
     public function store(StoreKomikRequest $request)
     {
-        $komik = Komik::create($request->validated());
+        $data = $request->safe()->except('file_pdf');
 
+        if ($request->hasFile('file_pdf')) {
+            $data['file_pdf'] = $request->file('file_pdf')->store('komiks', 'public');
+        }
+
+        $komik = $this->komikService->store($data);
+        return $this->success(new KomikResource($komik), 'Komik berhasil ditambahkan.', 201);
+    }
+
+    public function show(string $id)
+    {
+        $komik = $this->komikService->show($id);
         return $this->success(
-            new KomikResource($komik),
-            'Komik berhasil ditambahkan',
-            201
-        );
+            new KomikResource($komik), 'Detail komik berhasil diambil.');
     }
 
     public function update(UpdateKomikRequest $request, string $id)
     {
-        $komik = Komik::findOrFail($id);
+        $data = $request->safe()->except('file_pdf');
 
-        $komik->update($request->validated());
+        if ($request->hasFile('file_pdf')) {
+            $data['file_pdf'] = $request->file('file_pdf')->store('komiks', 'public');
+        }
 
-        return $this->success(
-            new KomikResource($komik),
-            'Komik berhasil diupdate'
-        );
+        $komik = $this->komikService->update($id, $data);
+        return $this->success(new KomikResource($komik), 'Komik berhasil diperbarui.');
     }
 
     public function destroy(string $id)
     {
-        Komik::findOrFail($id)->delete();
+        $this->komikService->destroy($id);
 
-        return $this->success(
-            null,
-            'Komik berhasil dihapus'
-        );
+        return $this->success(null, 'Komik berhasil dihapus.');
     }
 }

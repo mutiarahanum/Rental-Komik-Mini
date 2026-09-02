@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Kategori extends Model
 {
@@ -15,8 +16,9 @@ class Kategori extends Model
         'nama_kategori',
     ];
 
-    public function komiks()
+    // 1 kategori memiliki banyak komik
+    public function komiks() : HasMany
     {
-    return $this->hasMany(Komik::class);
+        return $this->hasMany(Komik::class);
     }
 }

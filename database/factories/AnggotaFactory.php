@@ -19,9 +19,9 @@ class AnggotaFactory extends Factory
     {
         return [
             'nama' => fake()->name(),
-            'no_hp' => '08' . fake()->numerify('##########'),
+            'no_hp' => fake()->phoneNumber(),
             'alamat' => fake()->address(),
-            'tanggal_daftar' => fake()->dateTimeBetween('-2 years', 'now'),
+            'tanggal_daftar' => fake()->date(),
         ];
     }
 }

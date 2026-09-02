@@ -12,15 +12,16 @@ class AnggotaResource extends JsonResource
      *
      * @return array<string, mixed>
      */
-    public function toArray($request): array
+    public function toArray(Request $request): array
     {
     return [
         'id' => $this->id,
         'nama' => $this->nama,
-        'no_hp' => substr($this->no_hp, 0, 4) . '****' . substr($this->no_hp, -2),
-        'alamat' => substr($this->alamat, 0, 20) . '...',
+        'no_hp' => $this->no_hp,
+        'alamat' => $this->alamat,
         'tanggal_daftar' => $this->tanggal_daftar,
-        'created_at' => $this->created_at,
-    ];
+        'created_at' => $this->created_at?->format('Y-m-d H:i:s'),
+        'updated_at' => $this->updated_at?->format('Y-m-d H:i:s'),
+        ];
     }
 }

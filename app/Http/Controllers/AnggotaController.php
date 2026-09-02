@@ -2,50 +2,61 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Anggota;
-use Illuminate\Http\Request;
 use App\Http\Requests\StoreAnggotaRequest;
 use App\Http\Requests\UpdateAnggotaRequest;
 use App\Http\Resources\AnggotaResource;
+use App\Services\AnggotaService;
+use App\Traits\ApiResponse;
 
 class AnggotaController extends Controller
 {
+    use ApiResponse;
+
+    public function __construct(protected AnggotaService $anggotaService) {}
+
     public function index()
     {
-        return AnggotaResource::collection(Anggota::all());
-    }
+        $anggota = $this->anggotaService->index();
 
-    public function show(string $id)
-    {
-        return new AnggotaResource(
-            Anggota::findOrFail($id)
+        return $this->success(
+            AnggotaResource::collection($anggota),
+            'Daftar anggota berhasil diambil.'
         );
     }
 
     public function store(StoreAnggotaRequest $request)
     {
-        $anggota = Anggota::create($request->validated());
+        $anggota = $this->anggotaService->store($request->validated());
 
-        return new AnggotaResource($anggota);
+        return $this->success(
+            new AnggotaResource($anggota), 'Anggota berhasil ditambahkan.', 201);
+    }
+
+    public function show(string $id)
+    {
+        $anggota = $this->anggotaService->show($id);
+
+        return $this->success(
+            new AnggotaResource($anggota), 'Detail anggota berhasil diambil.');
     }
 
     public function update(UpdateAnggotaRequest $request, string $id)
     {
-        $anggota = Anggota::findOrFail($id);
+        $anggota = $this->anggotaService->update($id, $request->validated());
 
-        $anggota->update($request->validated());
-
-        return new AnggotaResource($anggota);
+        return $this->success(
+            new AnggotaResource($anggota),
+            'Anggota berhasil diperbarui.'
+        );
     }
 
     public function destroy(string $id)
     {
-        $anggota = Anggota::findOrFail($id);
+        $this->anggotaService->destroy($id);
 
-        $anggota->delete();
-
-        return response()->json([
-            'message' => 'Anggota berhasil dihapus',
-        ]);
+        return $this->success(
+            null,
+            'Anggota berhasil dihapus.'
+        );
     }
 }

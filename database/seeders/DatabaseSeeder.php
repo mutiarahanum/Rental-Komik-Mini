@@ -2,14 +2,26 @@
 
 namespace Database\Seeders;
 
+use App\Models\User;
 use Illuminate\Database\Seeder;
 
 class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
+        // Bikin 1 admin default untuk testing login
+        User::factory()->create([
+            'name' => 'Test User',
+            'email' => 'test@example.com',
+        ]);
+
+        // Urutan penting: kategori dulu (FK-nya dipakai komik),
+        // lalu komik & anggota, terakhir peminjaman (butuh keduanya).
         $this->call([
-            UserSeeder::class,
+            KategoriSeeder::class,
+            KomikSeeder::class,
+            AnggotaSeeder::class,
+            PeminjamanSeeder::class,
         ]);
     }
 }

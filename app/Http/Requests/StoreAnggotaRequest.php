@@ -14,10 +14,11 @@ class StoreAnggotaRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'nama' => 'required|string|max:255',
-            'no_hp' => 'required|string|regex:/^08[0-9]{8,11}$/',
-            'alamat' => 'required|string',
-            'tanggal_daftar' => 'required|date|before_or_equal:today',
+            'nama' => ['required', 'string', 'max:255'],
+            'no_hp' => ['required', 'string', 'max:20'],
+            'alamat' => ['required', 'string'],
+            'tanggal_daftar' => ['required', 'date'],
         ];
+
     }
 }
